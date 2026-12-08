@@ -24,24 +24,24 @@ jobs:
           apt-get install -y unzip
 
       - name: Preparar proyecto
-        run: |
+        run: |- name: Comprobar compilador
           unzip -o MCPE030_Nintendo_DS_port_devkitpro_ready.zip -d port
           find port -name Makefile
 
       - name: Comprobar compilador
-        run: |
+        run: |name: Comprobar compilador
           test -n "$DEVKITPRO"
           command -v arm-none-eabi-g++
           test -f "$DEVKITPRO/libnds/include/nds_rules"
 
       - name: Compilar
-        run: |
+        run: |name: Comprobar compilador
           ROOT=$(find port -name Makefile -printf '%h\n' | head -1)
           test -n "$ROOT"
           make -C "$ROOT" -j2
 
       - name: Preparar ROM
-        run: |
+        run: |name: Comprobar compilador
           ROM=$(find port -type f -name '*.nds' -print -quit)
           test -n "$ROM"
           cp "$ROM" mcpe030_ds.nds
