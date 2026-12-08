@@ -1,2 +1,55 @@
+name: Build Nintendo DS ROM
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar unzip
+        run: |
+          apt-get update
+          apt-get install -y unzip
+
+      - name: Preparar proyecto
+        run: |
+          unzip -o MCPE030_Nintendo_DS_port_devkitpro_ready.zip -d port
+          find port -name Makefile
+
+      - name: Comprobar compilador
+        run: |
+          test -n "$DEVKITPRO"
+          command -v arm-none-eabi-g++
+          test -f "$DEVKITPRO/libnds/include/nds_rules"
+
+      - name: Compilar
+        run: |
+          ROOT=$(find port -name Makefile -printf '%h\n' | head -1)
+          test -n "$ROOT"
+          make -C "$ROOT" -j2
+
+      - name: Preparar ROM
+        run: |
+          ROM=$(find port -type f -name '*.nds' -print -quit)
+          test -n "$ROM"
+          cp "$ROM" mcpe030_ds.nds
+
+      - name: Publicar ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcpe030-ds-rom
+          path: mcpe030_ds.nds
+          if-no-files-found: error
 
