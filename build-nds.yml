@@ -1,0 +1,42 @@
+name: Build Nintendo DS ROM
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install Nintendo DS libraries
+        shell: bash
+        run: |
+          pacman -Sy --noconfirm
+          pacman -S --needed --noconfirm nds-dev
+      - name: Check toolchain
+        shell: bash
+        run: |
+          echo "DEVKITPRO=${DEVKITPRO:-unset}"
+          test -n "${DEVKITPRO:-}"
+          test -f "$DEVKITPRO/libnds/include/nds_rules"
+          command -v arm-none-eabi-g++
+      - name: Build .nds
+        shell: bash
+        run: |
+          chmod +x tools/*.sh
+          bash tools/build_nds.sh
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcpe030-ds-rom
+          path: mcpe030_ds.nds
+          if-no-files-found: error
+          retention-days: 14
